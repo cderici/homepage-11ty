@@ -1,0 +1,89 @@
+{#- The HomeLab services diagram, drawn by hand in SVG user units.
+    Two layouts of the same picture: a wide one, and a tall one for narrow screens
+    (homelab.css picks one with a container query). Public facts only. -#}
+
+{%- macro box(x, y, w, h, c, cls, attrs = "") -%}
+<path class="{{ cls }}"{{ attrs | safe }} d="M{{ x + c }} {{ y }}H{{ x + w }}V{{ y + h - c }}L{{ x + w - c }} {{ y + h }}H{{ x }}V{{ y + c }}Z"/>
+{%- endmacro -%}
+
+{%- macro zone(x, y, w, h, label) -%}
+<g class="zone">{{ box(x, y, w, h, 12, "zb") }}<text class="zl" x="{{ x + 14 }}" y="{{ y + 19 }}">{{ label }}</text></g>
+{%- endmacro -%}
+
+{%- macro node(p, x, y, w, name, role, cls = "") -%}
+<g class="node {{ cls }}">
+  {%- if cls == "dmz" %}{{ box(x, y, w, 50, 7, "halo", ' filter="url(#' + p + '-soft)"') }}{% endif -%}
+  {{ box(x, y, w, 50, 7, "nb") }}<text class="n" x="{{ x + w / 2 }}" y="{{ y + 22 }}">{{ name }}</text><text class="r" x="{{ x + w / 2 }}" y="{{ y + 39 }}">{{ role }}</text>
+</g>
+{%- endmacro -%}
+
+{#- an arrow, and a short light that runs along it -#}
+{%- macro edge(p, d, cls = "") -%}
+<g class="edge {{ cls }}"><path class="e" d="{{ d }}" marker-end="url(#{{ p }}-{{ 'ai' if cls == 'in' else 'a' }})"/><path class="pk" d="{{ d }}" pathLength="100"/></g>
+{%- endmacro -%}
+
+{%- macro defs(p) -%}
+<defs>
+  <marker id="{{ p }}-a" class="ah" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L7 4L1 7"/></marker>
+  <marker id="{{ p }}-ai" class="ah in" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L7 4L1 7"/></marker>
+  <filter id="{{ p }}-soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+{%- endmacro -%}
+
+<figure class="lab-map">
+  <svg class="lab-map-wide" viewBox="0 0 760 368" role="img" aria-label="Diagram: requests from the internet reach argon in the DMZ, which forwards them to chlorine and copper in the Servers zone. Nextcloud on chlorine keeps its data on titanium in the Storage zone, and a copy goes off-site every night. potassium and helium in the Core zone are the DNS pair.">
+    {{ defs("lmw") }}
+    {{ zone(150, 62, 140, 104, "DMZ") }}
+    {{ zone(320, 24, 180, 228, "SERVERS") }}
+    {{ zone(530, 24, 230, 110, "STORAGE") }}
+    {{ zone(150, 276, 350, 90, "CORE") }}
+
+    {{ edge("lmw", "M120 122H162", "in") }}
+    {{ edge("lmw", "M278 122H299Q305 122 305 116V89Q305 83 311 83H332", "out") }}
+    {{ edge("lmw", "M278 122H299Q305 122 305 128V139Q305 145 311 145H332", "out") }}
+    {{ edge("lmw", "M488 83H542", "data") }}
+    {{ edge("lmw", "M645 108V182", "backup") }}
+    <path class="pair" d="M302 329H348"/>
+    <text class="el" x="515" y="75">NFS</text>
+    <text class="el end" x="636" y="160">nightly, off-site</text>
+
+    {{ node("lmw", 0, 97, 120, "Internet", "Cloudflare DNS", "ext") }}
+    {{ node("lmw", 162, 97, 116, "argon", "Traefik", "dmz") }}
+    {{ node("lmw", 332, 58, 156, "chlorine", "Nextcloud") }}
+    {{ node("lmw", 332, 120, 156, "copper", "apps · Uptime Kuma") }}
+    {{ node("lmw", 332, 182, 156, "neon", "Plex") }}
+    {{ node("lmw", 542, 58, 206, "titanium", "TrueNAS · ZFS") }}
+    {{ node("lmw", 542, 182, 206, "Amazon S3", "Glacier Deep Archive", "ext") }}
+    {{ node("lmw", 162, 304, 140, "potassium", "Pi-hole · Unbound") }}
+    {{ node("lmw", 348, 304, 140, "helium", "Pi-hole · Unbound") }}
+  </svg>
+
+  <svg class="lab-map-tall" viewBox="0 0 320 572" role="img" aria-label="Diagram: requests from the internet reach argon in the DMZ, which forwards them to chlorine and copper in the Servers zone. Nextcloud on chlorine keeps its data on titanium in the Storage zone, and a copy goes off-site every night. potassium and helium in the Core zone are the DNS pair.">
+    {{ defs("lmt") }}
+    {{ zone(40, 68, 240, 100, "DMZ") }}
+    {{ zone(0, 196, 320, 162, "SERVERS") }}
+    {{ zone(0, 386, 164, 92, "STORAGE") }}
+    {{ zone(180, 386, 140, 166, "CORE") }}
+
+    {{ edge("lmt", "M160 50V97", "in") }}
+    {{ edge("lmt", "M160 147V176Q160 182 154 182H88Q82 182 82 188V228", "out") }}
+    {{ edge("lmt", "M160 147V176Q160 182 166 182H232Q238 182 238 188V228", "out") }}
+    {{ edge("lmt", "M82 278V414", "data") }}
+    {{ edge("lmt", "M82 464V520", "backup") }}
+    <path class="pair" d="M250 464V486"/>
+    <text class="el start" x="90" y="376">NFS</text>
+    <text class="el start" x="90" y="503">nightly</text>
+
+    {{ node("lmt", 80, 0, 160, "Internet", "Cloudflare DNS", "ext") }}
+    {{ node("lmt", 90, 97, 140, "argon", "Traefik", "dmz") }}
+    {{ node("lmt", 12, 228, 140, "chlorine", "Nextcloud") }}
+    {{ node("lmt", 168, 228, 140, "copper", "apps · Uptime Kuma") }}
+    {{ node("lmt", 168, 292, 140, "neon", "Plex") }}
+    {{ node("lmt", 12, 414, 140, "titanium", "TrueNAS · ZFS") }}
+    {{ node("lmt", 12, 520, 140, "Amazon S3", "Glacier Deep Archive", "ext") }}
+    {{ node("lmt", 192, 414, 116, "potassium", "Pi-hole · Unbound") }}
+    {{ node("lmt", 192, 486, 116, "helium", "Pi-hole · Unbound") }}
+  </svg>
+
+  <figcaption>Each dashed box is a firewall zone. Arrows show where requests and data go. The two DNS resolvers in Core back each other up.</figcaption>
+</figure>

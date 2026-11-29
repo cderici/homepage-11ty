@@ -4,7 +4,10 @@ title: HomeLab
 glow: void
 profileImage: /assets/img/homelab-2024-big.jpg
 profileImageMin: /assets/img/homelab-2024-min.jpg
+styles: [/assets/css/homelab.css]
 ---
+{# Public page: high-level architecture only.
+   Never print addresses, ports, VLAN numbers, versions or weaknesses. #}
 
 {% card "Real-time Status" %}
   <iframe class="embed" src="https://status.dericilab.live/status/lab" title="Homelab live status" height="400" loading="lazy"></iframe>
@@ -21,96 +24,124 @@ profileImageMin: /assets/img/homelab-2024-min.jpg
     After I got it up and running, I realized that instead of having one PC that does everything, I can have many
     different computers to work with simultaneously. Now I have many machines that I use daily.
   </p>
+  <p>
+    These days the lab also has an adjutant: an AI operations agent (Claude Code) that runs it day to day. I tell
+    it what I want in plain language. It inspects, plans and does the work, but every change is agreed with me
+    first and written down.
+  </p>
 
   <h3>Compute</h3>
   <p>
-    My compute node is a Proxmox node running on a
-    Dell PowerEdge R630,
-    40 cores, 192&nbsp;GB RAM. Here’s a quick breakdown:
+    My compute node, <em>pxcompute</em>, is a Proxmox node running on a Dell XC630 (a PowerEdge R630 underneath),
+    with two Xeon E5-2695 v4 CPUs and 192&nbsp;GB RAM. Here’s what runs on it:
   </p>
-  <div class="media">
-    <a class="thumb" href="/assets/img/homelab/pxcompute.png" data-lightbox="proxmox" data-title="Proxmox Compute Node">
-      <img src="/assets/img/homelab/pxcompute.png" alt="Proxmox Compute Node" sizes="(max-width: 600px) 240px, 200px" loading="lazy">
-    </a>
-    <ul>
-      <li>My main terminal (physical PC). I don’t compute on this; it’s my interface to everything else.</li>
-      <li><em>Lithium</em>: main work hub (Linux VM, 24 cores, 128&nbsp;GB RAM).</li>
-      <li><em>Platinum</em>: research hub (Linux VM, 24 cores, 64&nbsp;GB RAM).</li>
-      <li><em>Plutonium</em>: Kubernetes controller (Linux VM, 8 cores, 16&nbsp;GB RAM).</li>
-      <li>10 worker nodes (Linux VMs, each 8 cores, 16&nbsp;GB RAM).</li>
-      <li>Laptop: Dell XPS 13, Intel i7, 32&nbsp;GB RAM.</li>
-    </ul>
+  <div class="media lab-media">
+    <figure class="pve">
+      <figcaption><b>pxcompute</b><span>Proxmox VE</span></figcaption>
+      <ul>
+        <li><b>chlorine</b><span>Nextcloud</span></li>
+        <li><b>platinum</b><span>development</span></li>
+      </ul>
+    </figure>
+    <div>
+      <p>
+        <em>chlorine</em> runs <a href="https://nextcloud.com/">Nextcloud</a> for the family: document backups,
+        instant camera uploads, shared files, and so on. Its data lives on the NAS.
+      </p>
+      <p><em>platinum</em> is my development and research machine.</p>
+      <p>
+        My desktop, <em>carbon</em>, is my main terminal. I don’t compute on it; it’s my interface to everything
+        else.
+      </p>
+    </div>
   </div>
 
   <h3>Infra</h3>
   <p>
-    My infrastructure node is another Proxmox box running on a
-    Dell PowerEdge R720,
-    24 cores, 128&nbsp;GB RAM. Here’s the setup:
+    My infrastructure node, <em>dericilab</em>, is another Proxmox box, running on a Dell PowerEdge R720 with two
+    Xeon E5-2697 v2 CPUs and 128&nbsp;GB RAM. Its front bays hold eight 4&nbsp;TB SAS disks for the NAS. Here’s
+    the setup:
   </p>
-  <div class="media">
-    <a class="thumb" href="/assets/img/homelab/pxinfra.png" data-lightbox="proxmox" data-title="Proxmox Infra Node">
-      <img src="/assets/img/homelab/pxinfra.png" alt="Proxmox Infra Node" sizes="(max-width: 600px) 240px, 200px" loading="lazy">
-    </a>
-    <ul>
-      <li>
-        <em>titanium</em> runs <a href="https://www.truenas.com/">TrueNAS</a> with a
-        <a href="https://nextcloud.com/">Nextcloud</a> plugin for daily data handling (document backups,
-        instant camera uploads, etc.). VM backups go here as well.
-      </li>
-      <li>
-        Network-wide DNS: <a href="https://pi-hole.net/">Pi-hole</a> on <em>potassium</em>, caching DNS
-        for responsiveness and blocking ads across the network.
-      </li>
-      <li>
-        Firewall: <a href="https://opnsense.org/">OPNsense</a> (moving to dedicated hardware soon).
-      </li>
-      <li>
-        <em>silicon</em> and <em>nitrogen</em> serve as reverse proxies with
-        <a href="https://traefik.io/traefik/">Traefik</a>. <em>nitrogen</em> handles public traffic;
-        <em>silicon</em> handles internal routing. Both use <a href="https://www.portainer.io/">Portainer</a>
-        to manage Docker images and host small services such as
-        <a href="https://github.com/sethcottle/littlelink">LittleLink</a> (for
-        <a href="https://dericilab.live">dericilab.live</a>) and
-        <a href="https://github.com/louislam/uptime-kuma">Uptime Kuma</a> for monitoring—which powers the
-        live status above.
-      </li>
-    </ul>
+  <div class="media lab-media">
+    <figure class="pve">
+      <figcaption><b>dericilab</b><span>Proxmox VE</span></figcaption>
+      <ul>
+        <li><b>titanium</b><span>NAS</span></li>
+        <li><b>potassium</b><span>DNS</span></li>
+        <li><b>argon</b><span>edge proxy</span></li>
+        <li><b>copper</b><span>apps</span></li>
+        <li><b>neon</b><span>media</span></li>
+      </ul>
+    </figure>
+    <div>
+      <p>
+        <em>titanium</em> runs <a href="https://www.truenas.com/">TrueNAS</a>. The disk controller is passed
+        through to it, so ZFS sees the disks directly, as two RAIDZ1 pools. Every night, Nextcloud makes an
+        encrypted, deduplicated backup here with BorgBackup, and a copy goes off-site to Amazon S3 Glacier Deep
+        Archive, versioned and write-protected.
+      </p>
+      <p>
+        Network-wide DNS: <a href="https://pi-hole.net/">Pi-hole</a> on <em>potassium</em>, with a twin on
+        <em>helium</em>, a Raspberry Pi 3B. If one goes down, the other takes over in seconds. Both resolve names
+        themselves with Unbound, so there’s no third-party DNS provider in the middle.
+      </p>
+      <p>
+        <em>argon</em> is the edge: a <a href="https://traefik.io/traefik/">Traefik</a> reverse proxy, alone in
+        the DMZ. It’s the only thing the internet can reach.
+      </p>
+      <p>
+        <em>copper</em> hosts small services in Docker, such as
+        <a href="https://github.com/sethcottle/littlelink">LittleLink</a> and
+        <a href="https://github.com/louislam/uptime-kuma">Uptime Kuma</a>. Uptime Kuma checks every host and
+        service, sends alerts to my phone, and powers the live status above. The nightly off-site backup checks in
+        with it, too.
+      </p>
+      <p><em>neon</em> runs <a href="https://www.plex.tv/">Plex</a> for our TVs.</p>
+    </div>
   </div>
   <p>
-    External DNS is handled by <a href="https://www.cloudflare.com/">Cloudflare</a> and SSL certificates
-    are provided by <a href="https://letsencrypt.org/">Let’s Encrypt</a>, distributed by the Traefik
-    instances on <em>nitrogen</em> and <em>silicon</em>. All services under <strong>dericilab.live</strong> are properly
-    SSL-certified.
+    External DNS is handled by <a href="https://www.cloudflare.com/">Cloudflare</a>, and <em>dnscibasi</em>, another
+    Raspberry Pi, keeps it up to date when our public IP changes. SSL certificates come from
+    <a href="https://letsencrypt.org/">Let’s Encrypt</a> through Traefik. Home-only services refuse requests from
+    outside, and admin pages are never published; they work only at home or over the VPN.
   </p>
   <p>Here’s the logical layout of the services:</p>
-  <a class="figure" href="/assets/img/homelab/homelab_sketch.png" data-lightbox="homelab" data-title="Homelab Services">
-    <img src="/assets/img/homelab/homelab_sketch.png" width="804" height="248" eleventy:widths="804,1608" sizes="(max-width: 880px) calc(100vw - 72px), 804px" alt="Homelab Services Diagram" loading="lazy">
-  </a>
+  {% include "lab-map.njk" %}
 
+  <h3>Network</h3>
   <p>
-    I recently upgraded the network with <a href="https://ui.com/us">Ubiquiti UniFi</a> gear. I set up a
+    The network runs on <a href="https://ui.com/us">Ubiquiti UniFi</a> gear. A
     <a href="https://store.ui.com/us/en/pro/collections/unifi-dream-machine/products/udm-se?variant=UDM-SE">Dream Machine SE</a>
-    as the primary router and put the Google Fiber 2.5&nbsp;Gbit router into passthrough mode. I also added a Layer-3
+    is the router and firewall, with a Layer-3
     <a href="https://store.ui.com/us/en/pro/collections/unifi-switching-pro-max/products/usw-pro-max-24-poe?variant=USW-Pro-Max-24-PoE">Pro Max 24 PoE</a>
-    switch to create VLANs (isolating IoT devices, cameras, etc.). The smart
+    switch and U6 Lite and U6 Mesh access points. The smart
     <a href="https://store.ui.com/us/en/pro/collections/unifi-power-tech-power-distribution/products/usp-pdu-pro?variant=USP-PDU-Pro">Power Distribution Pro</a>
-    automatically power-cycles designated devices (router, modem, etc.) on outages or instability, so I don’t wake up to a catastrophe.
+    automatically power-cycles designated devices (router, modem, etc.) on outages or instability, so I don’t wake
+    up to a catastrophe.
   </p>
   <p>
-    Future plans: a dedicated hardware firewall, more compute for clustering, better power management (larger UPS),
-    maybe a separate NAS server, and improved cooling (likely a split AC).
+    The network is split into nine zones. The firewall blocks traffic between them by default, and opens only the
+    paths each zone needs:
   </p>
+  <dl class="zones">
+    <div><dt>Core</dt><dd>Network gear, hypervisors, DNS.</dd></div>
+    <div><dt>Servers</dt><dd>Nextcloud, Plex, small apps.</dd></div>
+    <div><dt>Storage</dt><dd>The NAS, alone.</dd></div>
+    <div class="dmz"><dt>DMZ</dt><dd>The only internet-facing zone.</dd></div>
+    <div><dt>Trusted</dt><dd>Our laptops and phones.</dd></div>
+    <div><dt>VPN</dt><dd>Our devices, away from home.</dd></div>
+    <div><dt>IoT</dt><dd>Smart-home devices, kept apart.</dd></div>
+    <div><dt>Cameras</dt><dd>No internet access at all.</dd></div>
+    <div><dt>Guest</dt><dd>Guest Wi-Fi, fully isolated.</dd></div>
+  </dl>
 {% endcard %}
 
 {% card "Physical Stuff", "prose" %}
   <p>
-    For the physical infrastructure I have a
-    Sysracks 32U rack,
-    a couple of Raspberry Pis (one periodically updates Cloudflare for DDNS), and an
-    APC UPS to keep
-    things alive long enough to shut down gracefully during power outages. I also power the modem and router via
-    the UPS to keep the internet up as long as possible—which helps since my wife and I both work remotely. Our
-    local setups are also on small UPS units to keep the power clean.
+    For the physical infrastructure I have a Sysracks 32U rack, a couple of Raspberry Pis (<em>helium</em> is the
+    backup DNS, and <em>dnscibasi</em> keeps Cloudflare up to date), and an APC BX1500M UPS to keep things alive
+    long enough to shut down gracefully during power outages. I also power the modem and router via the UPS to keep
+    the internet up as long as possible—which helps since my wife and I both work remotely. Our local setups are
+    also on small UPS units to keep the power clean.
   </p>
 {% endcard %}

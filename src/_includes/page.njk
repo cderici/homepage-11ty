@@ -27,6 +27,10 @@
   <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/main.css">
   <script type="module" src="/assets/js/main.js"></script>
+  {# page-specific styles from front matter: styles: [...] #}
+  {%- for href in styles %}
+  <link rel="stylesheet" href="{{ href }}">
+  {%- endfor %}
   {# old/new look switch (also used by the /classic/ snapshot) #}
   <style>{% include "look-switch.css" %}</style>
   <script>{% include "look-switch.js" %}</script>

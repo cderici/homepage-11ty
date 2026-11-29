@@ -1,0 +1,148 @@
+/* HomeLab page only. Loaded through the page's `styles` front matter.
+   Same tokens as main.css. The only motion is slow and ambient: short lights running
+   along the diagram's arrows, and a breathing glow around the DMZ box. It pauses while
+   its card's frame is off screen (main.js sets .idle) and stops for reduced motion. */
+
+@layer components {
+  /* a drawn Proxmox host: its VMs as a small tree, in place of a screenshot */
+  .prose .media.lab-media { grid-template-columns: 220px minmax(0, 1fr); }
+  .pve {
+    position: relative;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface-2);
+    font-size: .88rem;
+  }
+  .pve::before, .pve::after {             /* bright corner marks, top-left and bottom-right */
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 0 solid color-mix(in oklab, var(--glow) 70%, var(--line));
+    pointer-events: none;
+  }
+  .pve::before { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; border-top-left-radius: var(--r-sm); }
+  .pve::after { right: -1px; bottom: -1px; border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: var(--r-sm); }
+  .pve figcaption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pve figcaption b { font-family: var(--f-mono); font-weight: 600; color: var(--text); }
+  .pve figcaption span {
+    color: var(--faint);
+    font-family: var(--f-mono);
+    font-size: .66rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .prose .pve ul { margin: 0; padding: 6px 14px 10px 22px; list-style: none; }
+  .prose .pve li {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0;
+    padding: 4px 0 4px 16px;
+  }
+  .pve li::before {                       /* the tree's trunk and branch */
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 10px;
+    border-left: 1px solid var(--line);
+    background: linear-gradient(var(--line) 0 0) 0 calc(.7em + 4px) / 100% 1px no-repeat;
+  }
+  .pve li:last-child::before { bottom: auto; height: calc(.7em + 5px); }
+  .pve li b { font-family: var(--f-mono); font-weight: 500; color: var(--text); }
+  .pve li span { color: var(--faint); font-size: .82rem; }
+  @media (max-width: 600px) {
+    .prose .media.lab-media { grid-template-columns: minmax(0, 1fr); }
+    .pve { max-width: 300px; }
+  }
+
+  /* the services diagram: a wide layout, or a tall one when its column is narrow */
+  .prose .lab-map { max-width: 760px; margin: .4rem 0 1.4rem; container-type: inline-size; }
+  .lab-map svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .lab-map .lab-map-tall { display: none; max-width: 340px; }
+  @container (max-width: 600px) {
+    .lab-map .lab-map-wide { display: none; }
+    .lab-map .lab-map-tall { display: block; }
+  }
+  .lab-map figcaption { margin-top: .9rem; color: var(--faint); font-size: .84rem; }
+
+  .lab-map .zb { fill: color-mix(in oklab, var(--glow) 3%, transparent); stroke: var(--line); stroke-dasharray: 3 4; }
+  .lab-map .zl { fill: color-mix(in oklab, var(--glow) 55%, var(--faint)); font: 500 10px var(--f-mono); letter-spacing: .16em; }
+  .lab-map .nb { fill: var(--surface-2); stroke: color-mix(in oklab, var(--glow) 35%, var(--line)); }
+  .lab-map .n, .lab-map .r { text-anchor: middle; }
+  .lab-map .n { fill: var(--text); font: 500 13px var(--f-mono); }
+  .lab-map .r { fill: var(--muted); font: 12px var(--f-body); }
+  .lab-map .ext .nb { fill: none; stroke: var(--faint); stroke-opacity: .6; }
+  .lab-map .ext .n { font: 600 13px var(--f-body); }
+  .lab-map .dmz .nb { stroke: color-mix(in oklab, var(--accent) 75%, var(--line)); }
+  .lab-map .halo {                        /* breathes slowly: the one box the internet reaches */
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    animation: lab-breathe 4.5s ease-in-out infinite;
+  }
+  .lab-map .el { fill: var(--faint); font: 10px var(--f-mono); letter-spacing: .06em; text-anchor: middle; }
+  .lab-map .el.start { text-anchor: start; }
+  .lab-map .el.end { text-anchor: end; }
+
+  .lab-map .e { fill: none; stroke: color-mix(in oklab, var(--glow) 40%, var(--line)); stroke-width: 1.25; }
+  .lab-map .ah path { fill: none; stroke: color-mix(in oklab, var(--glow) 55%, var(--line)); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+  .lab-map .in .e { stroke: color-mix(in oklab, var(--accent) 50%, var(--line)); }
+  .lab-map .ah.in path { stroke: color-mix(in oklab, var(--accent) 70%, var(--line)); }
+  .lab-map .pair { fill: none; stroke: var(--faint); stroke-dasharray: 2 3; }
+  .lab-map .pk {                          /* a short light running along the arrow, then a pause */
+    fill: none;
+    stroke: var(--glow);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 5 200;
+    stroke-dashoffset: 5;
+    animation: lab-run 3.6s linear infinite;
+  }
+  .lab-map .in .pk { stroke: var(--accent); }
+  .lab-map .out .pk { animation-delay: 1.1s; }
+  .lab-map .data .pk { animation-delay: 2s; }
+  .lab-map .backup .pk { animation-duration: 7s; animation-delay: 2.4s; }
+  @keyframes lab-run {
+    0% { stroke-dashoffset: 5; opacity: 1; }
+    60% { stroke-dashoffset: -100; opacity: 1; }
+    61%, 100% { stroke-dashoffset: -100; opacity: 0; }
+  }
+  @keyframes lab-breathe { 0%, 100% { opacity: .1; } 50% { opacity: .55; } }
+
+  /* the network zones: a short line each */
+  .prose .zones { max-width: 760px; margin: .2rem 0 0; columns: 2 300px; column-gap: 36px; }
+  .zones div {
+    display: grid;
+    grid-template-columns: 5.4rem minmax(0, 1fr);
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid color-mix(in oklab, var(--line) 60%, transparent);
+    break-inside: avoid;
+  }
+  .zones dt {
+    color: color-mix(in oklab, var(--glow) 70%, var(--muted));
+    font: 500 .72rem/1.9 var(--f-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .zones dd { margin: 0; color: var(--muted); }
+  .zones .dmz dt { color: var(--accent); }
+
+  /* off screen or reduced motion: no ambient animation */
+  .frame.idle .lab-map .pk, .frame.idle .lab-map .halo { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .lab-map .pk { display: none; }
+    .lab-map .halo { animation: none; opacity: .3; }
+  }
+}
