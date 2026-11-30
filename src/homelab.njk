@@ -41,6 +41,7 @@ styles: [/assets/css/homelab.css]
       <ul>
         <li><b>chlorine</b><span>Nextcloud</span></li>
         <li><b>platinum</b><span>development</span></li>
+        <li><b>gallium</b><span>home automation</span></li>
       </ul>
     </figure>
     <div>
@@ -48,7 +49,8 @@ styles: [/assets/css/homelab.css]
         <em>chlorine</em> runs <a href="https://nextcloud.com/">Nextcloud</a> for the family: document backups,
         instant camera uploads, shared files, and so on. Its data lives on the NAS.
       </p>
-      <p><em>platinum</em> is my development and research machine.</p>
+      <p><em>platinum</em> is my development and research machine. The lab’s AI agent lives here, too.</p>
+      <p><em>gallium</em> runs <a href="https://www.home-assistant.io/">Home Assistant</a> for home automation.</p>
       <p>
         My desktop, <em>carbon</em>, is my main terminal. I don’t compute on it; it’s my interface to everything
         else.
@@ -58,13 +60,13 @@ styles: [/assets/css/homelab.css]
 
   <h3>Infra</h3>
   <p>
-    My infrastructure node, <em>dericilab</em>, is another Proxmox box, running on a Dell PowerEdge R720 with two
+    My infrastructure node, <em>pxinfra</em>, is another Proxmox box, running on a Dell PowerEdge R720 with two
     Xeon E5-2697 v2 CPUs and 128&nbsp;GB RAM. Its front bays hold eight 4&nbsp;TB SAS disks for the NAS. Here’s
     the setup:
   </p>
   <div class="media lab-media">
     <figure class="pve">
-      <figcaption><b>dericilab</b><span>Proxmox VE</span></figcaption>
+      <figcaption><b>pxinfra</b><span>Proxmox VE</span></figcaption>
       <ul>
         <li><b>titanium</b><span>NAS</span></li>
         <li><b>potassium</b><span>DNS</span></li>
@@ -76,9 +78,9 @@ styles: [/assets/css/homelab.css]
     <div>
       <p>
         <em>titanium</em> runs <a href="https://www.truenas.com/">TrueNAS</a>. The disk controller is passed
-        through to it, so ZFS sees the disks directly, as two RAIDZ1 pools. Every night, Nextcloud makes an
-        encrypted, deduplicated backup here with BorgBackup, and a copy goes off-site to Amazon S3 Glacier Deep
-        Archive, versioned and write-protected.
+        through to it, so ZFS sees the disks directly, as two RAIDZ1 pools. Every day, Nextcloud makes an
+        encrypted, deduplicated backup here with BorgBackup. Every night, <em>chlorine</em> copies it off-site to
+        Amazon S3 Glacier Deep Archive, versioned and write-protected.
       </p>
       <p>
         Network-wide DNS: <a href="https://pi-hole.net/">Pi-hole</a> on <em>potassium</em>, with a twin on
@@ -92,8 +94,8 @@ styles: [/assets/css/homelab.css]
       <p>
         <em>copper</em> hosts small services in Docker, such as
         <a href="https://github.com/sethcottle/littlelink">LittleLink</a> and
-        <a href="https://github.com/louislam/uptime-kuma">Uptime Kuma</a>. Uptime Kuma checks every host and
-        service, sends alerts to my phone, and powers the live status above. The nightly off-site backup checks in
+        <a href="https://github.com/louislam/uptime-kuma">Uptime Kuma</a>. Uptime Kuma checks the main hosts and
+        services, sends alerts to my phone, and powers the live status above. The nightly off-site backup checks in
         with it, too.
       </p>
       <p><em>neon</em> runs <a href="https://www.plex.tv/">Plex</a> for our TVs.</p>

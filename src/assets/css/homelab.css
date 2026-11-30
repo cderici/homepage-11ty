@@ -74,7 +74,6 @@
     .lab-map .lab-map-wide { display: none; }
     .lab-map .lab-map-tall { display: block; }
   }
-  .lab-map figcaption { margin-top: .9rem; color: var(--faint); font-size: .84rem; }
 
   .lab-map .zb { fill: color-mix(in oklab, var(--glow) 3%, transparent); stroke: var(--line); stroke-dasharray: 3 4; }
   .lab-map .zl { fill: color-mix(in oklab, var(--glow) 55%, var(--faint)); font: 500 10px var(--f-mono); letter-spacing: .16em; }
@@ -113,6 +112,8 @@
   .lab-map .out .pk { animation-delay: 1.1s; }
   .lab-map .data .pk { animation-delay: 2s; }
   .lab-map .backup .pk { animation-duration: 7s; animation-delay: 2.4s; }
+  .lab-map .home .pk { animation-delay: .5s; }
+  .lab-map .plex .pk { animation-duration: 7s; animation-delay: 4.5s; }
   @keyframes lab-run {
     0% { stroke-dashoffset: 5; opacity: 1; }
     60% { stroke-dashoffset: -100; opacity: 1; }

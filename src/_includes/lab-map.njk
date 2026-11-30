@@ -30,60 +30,90 @@
 </defs>
 {%- endmacro -%}
 
+{%- set label = "Diagram: the internet reaches only argon, the Traefik proxy in the DMZ. argon forwards to Nextcloud on chlorine, the apps and Uptime Kuma on copper, and, for devices at home only, Plex on neon. My devices and TVs also reach Plex on neon directly, and my devices open Home Assistant on gallium directly. chlorine keeps its files and daily backup on titanium over NFS and copies the backup to Amazon S3 Glacier Deep Archive every night. neon reads its media from titanium over SMB and keeps an outgoing link to the Plex relay for remote apps. gallium runs Home Assistant, platinum is for development and the AI ops agent. potassium and helium are the DNS pair, and dnscibasi updates the dynamic DNS." -%}
+
 <figure class="lab-map">
-  <svg class="lab-map-wide" viewBox="0 0 760 368" role="img" aria-label="Diagram: requests from the internet reach argon in the DMZ, which forwards them to chlorine and copper in the Servers zone. Nextcloud on chlorine keeps its data on titanium in the Storage zone, and a copy goes off-site every night. potassium and helium in the Core zone are the DNS pair.">
+  <svg class="lab-map-wide" viewBox="0 0 760 488" role="img" aria-label="{{ label }}">
     {{ defs("lmw") }}
-    {{ zone(150, 62, 140, 104, "DMZ") }}
-    {{ zone(320, 24, 180, 228, "SERVERS") }}
-    {{ zone(530, 24, 230, 110, "STORAGE") }}
-    {{ zone(150, 276, 350, 90, "CORE") }}
+    {{ zone(150, 86, 140, 100, "DMZ") }}
+    {{ zone(320, 24, 164, 348, "SERVERS") }}
+    {{ zone(548, 148, 212, 100, "STORAGE") }}
+    {{ zone(150, 396, 492, 90, "CORE") }}
 
-    {{ edge("lmw", "M120 122H162", "in") }}
-    {{ edge("lmw", "M278 122H299Q305 122 305 116V89Q305 83 311 83H332", "out") }}
-    {{ edge("lmw", "M278 122H299Q305 122 305 128V139Q305 145 311 145H332", "out") }}
-    {{ edge("lmw", "M488 83H542", "data") }}
-    {{ edge("lmw", "M645 108V182", "backup") }}
-    <path class="pair" d="M302 329H348"/>
-    <text class="el" x="515" y="75">NFS</text>
-    <text class="el end" x="636" y="160">nightly, off-site</text>
+    {{ edge("lmw", "M120 145H162", "in") }}
+    {{ edge("lmw", "M278 145H299Q305 145 305 139V89Q305 83 311 83H332", "out") }}
+    {{ edge("lmw", "M278 145H332", "out") }}
+    {{ edge("lmw", "M278 145H299Q305 145 305 151V201Q305 207 311 207H332", "out") }}
+    {{ edge("lmw", "M120 208H194Q200 208 200 202V170", "home") }}
+    {{ edge("lmw", "M120 225H332", "home") }}
+    {{ edge("lmw", "M120 240H310Q316 240 316 246V263Q316 269 322 269H332", "home") }}
+    {{ edge("lmw", "M120 315H234Q240 315 240 309V231Q240 225 246 225H332", "home") }}
+    {{ edge("lmw", "M472 95H510Q516 95 516 101V186Q516 192 522 192H560", "data") }}
+    {{ edge("lmw", "M472 207H560", "data") }}
+    {{ edge("lmw", "M472 83H560", "backup") }}
+    {{ edge("lmw", "M472 220H504Q510 220 510 226V291Q510 297 516 297H560", "plex") }}
+    <path class="pair" d="M302 453H326"/>
+    <text class="el start" x="208" y="198">home only</text>
+    <text class="el" x="516" y="76">nightly</text>
+    <text class="el start" x="522" y="150">NFS</text>
+    <text class="el" x="500" y="200">SMB</text>
 
-    {{ node("lmw", 0, 97, 120, "Internet", "Cloudflare DNS", "ext") }}
-    {{ node("lmw", 162, 97, 116, "argon", "Traefik", "dmz") }}
-    {{ node("lmw", 332, 58, 156, "chlorine", "Nextcloud") }}
-    {{ node("lmw", 332, 120, 156, "copper", "apps · Uptime Kuma") }}
-    {{ node("lmw", 332, 182, 156, "neon", "Plex") }}
-    {{ node("lmw", 542, 58, 206, "titanium", "TrueNAS · ZFS") }}
-    {{ node("lmw", 542, 182, 206, "Amazon S3", "Glacier Deep Archive", "ext") }}
-    {{ node("lmw", 162, 304, 140, "potassium", "Pi-hole · Unbound") }}
-    {{ node("lmw", 348, 304, 140, "helium", "Pi-hole · Unbound") }}
+    {{ node("lmw", 0, 120, 120, "Internet", "Cloudflare DNS", "ext") }}
+    {{ node("lmw", 0, 200, 120, "My devices", "Trusted", "ext") }}
+    {{ node("lmw", 0, 290, 120, "TVs", "IoT", "ext") }}
+    {{ node("lmw", 162, 120, 116, "argon", "Traefik", "dmz") }}
+    {{ node("lmw", 332, 58, 140, "chlorine", "Nextcloud") }}
+    {{ node("lmw", 332, 120, 140, "copper", "apps · Uptime Kuma") }}
+    {{ node("lmw", 332, 182, 140, "neon", "Plex") }}
+    {{ node("lmw", 332, 244, 140, "gallium", "Home Assistant") }}
+    {{ node("lmw", 332, 306, 140, "platinum", "dev · AI ops agent") }}
+    {{ node("lmw", 560, 58, 188, "Amazon S3", "Glacier Deep Archive", "ext") }}
+    {{ node("lmw", 560, 182, 188, "titanium", "TrueNAS · ZFS") }}
+    {{ node("lmw", 560, 272, 188, "Plex relay", "remote Plex apps", "ext") }}
+    {{ node("lmw", 162, 428, 140, "potassium", "Pi-hole · Unbound") }}
+    {{ node("lmw", 326, 428, 140, "helium", "Pi-hole · Unbound") }}
+    {{ node("lmw", 490, 428, 140, "dnscibasi", "dynamic DNS") }}
   </svg>
 
-  <svg class="lab-map-tall" viewBox="0 0 320 572" role="img" aria-label="Diagram: requests from the internet reach argon in the DMZ, which forwards them to chlorine and copper in the Servers zone. Nextcloud on chlorine keeps its data on titanium in the Storage zone, and a copy goes off-site every night. potassium and helium in the Core zone are the DNS pair.">
+  <svg class="lab-map-tall" viewBox="0 0 320 852" role="img" aria-label="{{ label }}">
     {{ defs("lmt") }}
-    {{ zone(40, 68, 240, 100, "DMZ") }}
-    {{ zone(0, 196, 320, 162, "SERVERS") }}
-    {{ zone(0, 386, 164, 92, "STORAGE") }}
-    {{ zone(180, 386, 140, 166, "CORE") }}
+    {{ zone(60, 92, 200, 96, "DMZ") }}
+    {{ zone(0, 214, 300, 224, "SERVERS") }}
+    {{ zone(60, 478, 200, 98, "STORAGE") }}
+    {{ zone(0, 690, 300, 160, "CORE") }}
 
-    {{ edge("lmt", "M160 50V97", "in") }}
-    {{ edge("lmt", "M160 147V176Q160 182 154 182H88Q82 182 82 188V228", "out") }}
-    {{ edge("lmt", "M160 147V176Q160 182 166 182H232Q238 182 238 188V228", "out") }}
-    {{ edge("lmt", "M82 278V414", "data") }}
-    {{ edge("lmt", "M82 464V520", "backup") }}
-    <path class="pair" d="M250 464V486"/>
-    <text class="el start" x="90" y="376">NFS</text>
-    <text class="el start" x="90" y="503">nightly</text>
+    {{ edge("lmt", "M50 50V143Q50 149 56 149H90", "in") }}
+    {{ edge("lmt", "M160 174V267Q160 273 154 273H144", "out") }}
+    {{ edge("lmt", "M160 174V329Q160 335 154 335H144", "out") }}
+    {{ edge("lmt", "M160 174V391Q160 397 166 397H176", "out") }}
+    {{ edge("lmt", "M140 50V124", "home") }}
+    {{ edge("lmt", "M196 50V58Q196 64 202 64H244Q250 64 250 70V248", "home") }}
+    {{ edge("lmt", "M176 50V74Q176 80 182 80H306Q312 80 312 86V391Q312 397 306 397H296", "home") }}
+    {{ edge("lmt", "M270 50V64Q270 70 276 70H306Q312 70 312 76V391Q312 397 306 397H296", "home") }}
+    {{ edge("lmt", "M134 360V510", "data") }}
+    {{ edge("lmt", "M210 422V510", "data") }}
+    {{ edge("lmt", "M30 360V608", "backup") }}
+    {{ edge("lmt", "M280 422V608", "plex") }}
+    <path class="pair" d="M144 747H160"/>
+    <text class="el end" x="134" y="84">home only</text>
+    <text class="el start" x="140" y="462">NFS</text>
+    <text class="el start" x="216" y="462">SMB</text>
+    <text class="el start" x="36" y="594">nightly</text>
 
-    {{ node("lmt", 80, 0, 160, "Internet", "Cloudflare DNS", "ext") }}
-    {{ node("lmt", 90, 97, 140, "argon", "Traefik", "dmz") }}
-    {{ node("lmt", 12, 228, 140, "chlorine", "Nextcloud") }}
-    {{ node("lmt", 168, 228, 140, "copper", "apps · Uptime Kuma") }}
-    {{ node("lmt", 168, 292, 140, "neon", "Plex") }}
-    {{ node("lmt", 12, 414, 140, "titanium", "TrueNAS · ZFS") }}
-    {{ node("lmt", 12, 520, 140, "Amazon S3", "Glacier Deep Archive", "ext") }}
-    {{ node("lmt", 192, 414, 116, "potassium", "Pi-hole · Unbound") }}
-    {{ node("lmt", 192, 486, 116, "helium", "Pi-hole · Unbound") }}
+    {{ node("lmt", 0, 0, 100, "Internet", "Cloudflare DNS", "ext") }}
+    {{ node("lmt", 110, 0, 100, "My devices", "Trusted", "ext") }}
+    {{ node("lmt", 220, 0, 100, "TVs", "IoT", "ext") }}
+    {{ node("lmt", 90, 124, 140, "argon", "Traefik", "dmz") }}
+    {{ node("lmt", 16, 248, 128, "copper", "apps · Uptime Kuma") }}
+    {{ node("lmt", 16, 310, 128, "chlorine", "Nextcloud") }}
+    {{ node("lmt", 176, 248, 120, "gallium", "Home Assistant") }}
+    {{ node("lmt", 176, 310, 120, "platinum", "dev · AI ops agent") }}
+    {{ node("lmt", 176, 372, 120, "neon", "Plex") }}
+    {{ node("lmt", 72, 510, 176, "titanium", "TrueNAS · ZFS") }}
+    {{ node("lmt", 0, 608, 140, "Amazon S3", "Glacier Deep Archive", "ext") }}
+    {{ node("lmt", 160, 608, 140, "Plex relay", "remote Plex apps", "ext") }}
+    {{ node("lmt", 16, 722, 128, "potassium", "Pi-hole · Unbound") }}
+    {{ node("lmt", 160, 722, 128, "helium", "Pi-hole · Unbound") }}
+    {{ node("lmt", 16, 784, 128, "dnscibasi", "dynamic DNS") }}
   </svg>
-
-  <figcaption>Each dashed box is a firewall zone. Arrows show where requests and data go. The two DNS resolvers in Core back each other up.</figcaption>
 </figure>
