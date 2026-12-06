@@ -30,7 +30,7 @@
 </defs>
 {%- endmacro -%}
 
-{%- set label = "Diagram: the internet reaches only argon, the Traefik proxy in the DMZ. argon forwards to Nextcloud on chlorine, the apps and Uptime Kuma on copper, and, for devices at home only, Plex on neon. My devices and TVs also reach Plex on neon directly, and my devices open Home Assistant on gallium directly. chlorine keeps its files and daily backup on titanium over NFS and copies the backup to Amazon S3 Glacier Deep Archive every night. neon reads its media from titanium over SMB and keeps an outgoing link to the Plex relay for remote apps. gallium runs Home Assistant, platinum is for development and the AI ops agent. potassium and helium are the DNS pair, and dnscibasi updates the dynamic DNS." -%}
+{%- set label = "Diagram: the internet reaches only argon, the Traefik proxy in the DMZ. argon forwards to Nextcloud on chlorine, the apps and Uptime Kuma on copper, and, for devices at home only, Plex on neon. My devices and TVs also reach Plex on neon directly, and my devices open Home Assistant on gallium directly. chlorine keeps its files and daily backup on titanium over NFS and copies the backup to Amazon S3 Glacier Deep Archive every day. neon reads its media from titanium over SMB and keeps an outgoing link to the Plex relay for remote apps. gallium runs Home Assistant, platinum is for development and the AI ops agent. potassium and helium are the DNS pair, and dnscibasi updates the dynamic DNS." -%}
 
 <figure class="lab-map">
   <svg class="lab-map-wide" viewBox="0 0 760 488" role="img" aria-label="{{ label }}">
@@ -54,7 +54,7 @@
     {{ edge("lmw", "M472 220H504Q510 220 510 226V291Q510 297 516 297H560", "plex") }}
     <path class="pair" d="M302 453H326"/>
     <text class="el start" x="208" y="198">home only</text>
-    <text class="el" x="516" y="76">nightly</text>
+    <text class="el" x="516" y="76">daily</text>
     <text class="el start" x="522" y="150">NFS</text>
     <text class="el" x="500" y="200">SMB</text>
 
@@ -98,7 +98,7 @@
     <text class="el end" x="134" y="84">home only</text>
     <text class="el start" x="140" y="462">NFS</text>
     <text class="el start" x="216" y="462">SMB</text>
-    <text class="el start" x="36" y="594">nightly</text>
+    <text class="el start" x="36" y="594">daily</text>
 
     {{ node("lmt", 0, 0, 100, "Internet", "Cloudflare DNS", "ext") }}
     {{ node("lmt", 110, 0, 100, "My devices", "Trusted", "ext") }}

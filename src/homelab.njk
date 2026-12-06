@@ -14,6 +14,7 @@ styles: [/assets/css/homelab.css]
 {% endcard %}
 
 {% card "HomeLab", "prose" %}
+  {% include "lab-map.njk" %}
   <p>
     I started my homelab at the beginning of 2023, and it's been growing and evolving ever since. At first, the
     idea was to experiment with technologies I’d been wanting to learn (e.g., cloud-native), then it quickly became
@@ -79,8 +80,8 @@ styles: [/assets/css/homelab.css]
       <p>
         <em>titanium</em> runs <a href="https://www.truenas.com/">TrueNAS</a>. The disk controller is passed
         through to it, so ZFS sees the disks directly, as two RAIDZ1 pools. Every day, Nextcloud makes an
-        encrypted, deduplicated backup here with BorgBackup. Every night, <em>chlorine</em> copies it off-site to
-        Amazon S3 Glacier Deep Archive, versioned and write-protected.
+        encrypted, deduplicated backup here with BorgBackup, and <em>chlorine</em> copies it off-site to Amazon S3
+        Glacier Deep Archive, versioned and write-protected.
       </p>
       <p>
         Network-wide DNS: <a href="https://pi-hole.net/">Pi-hole</a> on <em>potassium</em>, with a twin on
@@ -95,7 +96,7 @@ styles: [/assets/css/homelab.css]
         <em>copper</em> hosts small services in Docker, such as
         <a href="https://github.com/sethcottle/littlelink">LittleLink</a> and
         <a href="https://github.com/louislam/uptime-kuma">Uptime Kuma</a>. Uptime Kuma checks the main hosts and
-        services, sends alerts to my phone, and powers the live status above. The nightly off-site backup checks in
+        services, sends alerts to my phone, and powers the live status above. The daily off-site backup checks in
         with it, too.
       </p>
       <p><em>neon</em> runs <a href="https://www.plex.tv/">Plex</a> for our TVs.</p>
@@ -107,9 +108,6 @@ styles: [/assets/css/homelab.css]
     <a href="https://letsencrypt.org/">Let’s Encrypt</a> through Traefik. Home-only services refuse requests from
     outside, and admin pages are never published; they work only at home or over the VPN.
   </p>
-  <p>Here’s the logical layout of the services:</p>
-  {% include "lab-map.njk" %}
-
   <h3>Network</h3>
   <p>
     The network runs on <a href="https://ui.com/us">Ubiquiti UniFi</a> gear. A
