@@ -769,7 +769,7 @@
     position: absolute;
     left: 4px; top: .6em; bottom: .6em;
     width: 1px;
-    background: linear-gradient(var(--line), color-mix(in oklab, var(--accent) 50%, var(--line)));
+    background: linear-gradient(color-mix(in oklab, var(--accent) 50%, var(--line)), var(--line));
   }
   .timeline li {
     position: relative;
@@ -787,7 +787,7 @@
     border-radius: 50%;
     background: var(--surface);
   }
-  .timeline li:last-child::before { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .timeline li:first-child::before { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
   .timeline .when {
     font-family: var(--f-mono);
     font-size: .85rem;
