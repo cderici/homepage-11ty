@@ -802,7 +802,7 @@
     text-transform: uppercase;
     color: var(--faint);
   }
-  .timeline .main { font-weight: 600; }
+  .timeline .main { justify-self: start; font-weight: 600; }  /* as wide as its text, so the hover line is too */
   .timeline .sub { color: color-mix(in oklab, var(--text) 80%, var(--muted)); }
   @media (max-width: 720px) {
     .timeline { grid-template-columns: max-content minmax(0, 1fr); row-gap: .9rem; }
