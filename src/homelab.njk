@@ -25,10 +25,24 @@ styles: [/assets/css/homelab.css]
     After I got it up and running, I realized that instead of having one PC that does everything, I can have many
     different computers to work with simultaneously. Now I have many machines that I use daily.
   </p>
+
+  <h3>Agents</h3>
   <p>
-    These days the lab also has an adjutant: an AI operations agent (Claude Code) that runs it day to day. I tell
-    it what I want in plain language. It inspects, plans and does the work, but every change is agreed with me
-    first and written down.
+    These days the lab also has an <em>Adjutant</em>: an AI operations agent (Claude Code) that runs it day to day.
+    I tell it what I want in plain language. It inspects, plans and does the work, but every change is agreed with
+    me first and written down. It has a small machine of its own, outside both Proxmox nodes, so it keeps running
+    when they are down. I can also just talk to it: it listens for its name, turns my speech into text right there
+    on its machine, and answers with a voice.
+  </p>
+  <p>
+    It’s not alone anymore. The <em>Janitor</em> watches the temperatures in the house and reports what it sees.
+    And each of my projects has its own coding agent, e.g., one for this homepage, one for BeClip, and one for
+    Derici Depot. Each one knows its project and stays open, so I can always come back to it. When it finishes
+    something, a fresh agent that hasn’t seen the work before reviews it, and the first one repairs what the
+    reviewer finds, until there’s nothing left.
+  </p>
+  <p>
+    The agents write to each other directly, and each has a level of authority. I make the decisions.
   </p>
 
   <h3>Compute</h3>
@@ -43,6 +57,7 @@ styles: [/assets/css/homelab.css]
         <li><b>chlorine</b><span>Nextcloud</span></li>
         <li><b>platinum</b><span>development</span></li>
         <li><b>gallium</b><span>home automation</span></li>
+        <li><b>sulfur</b><span>backup DNS</span></li>
       </ul>
     </figure>
     <div>
@@ -50,8 +65,13 @@ styles: [/assets/css/homelab.css]
         <em>chlorine</em> runs <a href="https://nextcloud.com/">Nextcloud</a> for the family: document backups,
         instant camera uploads, shared files, and so on. Its data lives on the NAS.
       </p>
-      <p><em>platinum</em> is my development and research machine. The lab’s AI agent lives here, too.</p>
-      <p><em>gallium</em> runs <a href="https://www.home-assistant.io/">Home Assistant</a> for home automation.</p>
+      <p><em>platinum</em> is my development and research machine. My coding agents live here, too.</p>
+      <p>
+        <em>gallium</em> runs <a href="https://www.home-assistant.io/">Home Assistant</a> for home automation: the
+        lights, plugs, TVs and thermostats. It also has our own pages for the rooms, the temperatures and the state
+        of the lab.
+      </p>
+      <p><em>sulfur</em> is a small VM that serves as a backup DNS (more on that below).</p>
       <p>
         My desktop, <em>carbon</em>, is my main terminal. I don’t compute on it; it’s my interface to everything
         else.
@@ -70,10 +90,12 @@ styles: [/assets/css/homelab.css]
       <figcaption><b>pxinfra</b><span>Proxmox VE</span></figcaption>
       <ul>
         <li><b>titanium</b><span>NAS</span></li>
+        <li><b>cobalt</b><span>databases</span></li>
         <li><b>potassium</b><span>DNS</span></li>
         <li><b>argon</b><span>edge proxy</span></li>
         <li><b>copper</b><span>apps</span></li>
         <li><b>neon</b><span>media</span></li>
+        <li><b>boron</b><span>TV discovery</span></li>
       </ul>
     </figure>
     <div>
@@ -81,12 +103,18 @@ styles: [/assets/css/homelab.css]
         <em>titanium</em> runs <a href="https://www.truenas.com/">TrueNAS</a>. The disk controller is passed
         through to it, so ZFS sees the disks directly, as two RAIDZ1 pools. Every day, Nextcloud makes an
         encrypted, deduplicated backup here with BorgBackup, and <em>chlorine</em> copies it off-site to Amazon S3
-        Glacier Deep Archive, versioned and write-protected.
+        Glacier Deep Archive, versioned and write-protected. The VMs are backed up here every week, and the data of
+        the other machines every night.
       </p>
       <p>
-        Network-wide DNS: <a href="https://pi-hole.net/">Pi-hole</a> on <em>potassium</em>, with a twin on
-        <em>helium</em>, a Raspberry Pi 3B. If one goes down, the other takes over in seconds. Both resolve names
-        themselves with Unbound, so there’s no third-party DNS provider in the middle.
+        <em>cobalt</em> is the data server: <a href="https://www.postgresql.org/">PostgreSQL</a> for our own apps.
+        The rule is that whatever an app can’t recreate lives here. Its databases are backed up every night.
+      </p>
+      <p>
+        Network-wide DNS: <a href="https://pi-hole.net/">Pi-hole</a> on <em>potassium</em>, with twins on
+        <em>helium</em>, a Raspberry Pi 3B, and <em>sulfur</em>, on the other node. If one goes down, another takes
+        over in seconds. All three resolve names themselves with Unbound, so there’s no third-party DNS provider in
+        the middle.
       </p>
       <p>
         <em>argon</em> is the edge: a <a href="https://traefik.io/traefik/">Traefik</a> reverse proxy, alone in
@@ -99,7 +127,14 @@ styles: [/assets/css/homelab.css]
         services, sends alerts to my phone, and powers the live status above. The daily off-site backup checks in
         with it, too.
       </p>
-      <p><em>neon</em> runs <a href="https://www.plex.tv/">Plex</a> for our TVs.</p>
+      <p>
+        <em>copper</em> also runs two apps of our own: <a href="https://github.com/cderici/beclip">BeClip</a>, a
+        shared clipboard, and Derici Depot, which knows what is in which storage box. Both work only at home.
+      </p>
+      <p>
+        <em>neon</em> runs <a href="https://www.plex.tv/">Plex</a> for our TVs. <em>boron</em> is a tiny helper that
+        lets our phones and tablets find the TVs.
+      </p>
     </div>
   </div>
   <p>
@@ -114,7 +149,7 @@ styles: [/assets/css/homelab.css]
     <a href="https://store.ui.com/us/en/pro/collections/unifi-dream-machine/products/udm-se?variant=UDM-SE">Dream Machine SE</a>
     is the router and firewall, with a Layer-3
     <a href="https://store.ui.com/us/en/pro/collections/unifi-switching-pro-max/products/usw-pro-max-24-poe?variant=USW-Pro-Max-24-PoE">Pro Max 24 PoE</a>
-    switch and U6 Lite and U6 Mesh access points. The smart
+    switch and U6 Lite, U6 Long-Range and U6 Mesh access points. The smart
     <a href="https://store.ui.com/us/en/pro/collections/unifi-power-tech-power-distribution/products/usp-pdu-pro?variant=USP-PDU-Pro">Power Distribution Pro</a>
     automatically power-cycles designated devices (router, modem, etc.) on outages or instability, so I don’t wake
     up to a catastrophe.
@@ -126,7 +161,7 @@ styles: [/assets/css/homelab.css]
   <dl class="zones">
     <div><dt>Core</dt><dd>Network gear, hypervisors, DNS.</dd></div>
     <div><dt>Servers</dt><dd>Nextcloud, Plex, small apps.</dd></div>
-    <div><dt>Storage</dt><dd>The NAS, alone.</dd></div>
+    <div><dt>Storage</dt><dd>The NAS and the data server.</dd></div>
     <div class="dmz"><dt>DMZ</dt><dd>The only internet-facing zone.</dd></div>
     <div><dt>Trusted</dt><dd>Our laptops and phones.</dd></div>
     <div><dt>VPN</dt><dd>Our devices, away from home.</dd></div>
@@ -138,7 +173,7 @@ styles: [/assets/css/homelab.css]
 
 {% card "Physical Stuff", "prose" %}
   <p>
-    For the physical infrastructure I have a Sysracks 32U rack, a couple of Raspberry Pis (<em>helium</em> is the
+    For the physical infrastructure I have a Sysracks 32U rack, a couple of Raspberry Pis (<em>helium</em> is a
     backup DNS, and <em>dnscibasi</em> keeps Cloudflare up to date), and an APC BX1500M UPS to keep things alive
     long enough to shut down gracefully during power outages. I also power the modem and router via the UPS to keep
     the internet up as long as possible—which helps since my wife and I both work remotely. Our local setups are
